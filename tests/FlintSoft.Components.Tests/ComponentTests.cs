@@ -138,6 +138,29 @@ public sealed class ComponentTests : BunitContext
     }
 
     [Fact]
+    public void SelectWithComplexTypeShowsValidationInsteadOfThrowing()
+    {
+        var selected = new TestAccount("Cash");
+        var select = Render<FsSelect<TestAccount>>(p => p
+            .Add(c => c.Label, "Account")
+            .Add(c => c.Value, selected)
+            .Add(c => c.ValueChanged, value => selected = value)
+            .Add(c => c.ValueExpression, () => selected)
+            .Add(c => c.ChildContent, builder =>
+            {
+                builder.OpenElement(0, "option");
+                builder.AddAttribute(1, "value", selected);
+                builder.AddContent(2, selected.Name);
+                builder.CloseElement();
+            }));
+
+        var optionValue = select.Find("option").GetAttribute("value");
+        select.Find("select").Change(optionValue);
+
+        Assert.Contains("cannot be selected from a string option value", select.Find(".fs-validation").TextContent);
+    }
+
+    [Fact]
     public void CheckboxAndRadioGroupBindTypedValues()
     {
         var model = new Model();
@@ -412,4 +435,6 @@ public sealed class ComponentTests : BunitContext
         public int? Selection { get; set; }
         public bool Updates { get; set; }
     }
+
+    private sealed record TestAccount(string Name);
 }

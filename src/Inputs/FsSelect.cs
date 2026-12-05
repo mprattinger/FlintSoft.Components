@@ -23,11 +23,23 @@ public class FsSelect<TValue> : FsInputBase<TValue>
     protected override bool TryParse(string? value, out TValue result,
         [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
     {
-        if (BindConverter.TryConvertTo(value, CultureInfo.CurrentCulture, out result!))
+        try
         {
-            validationErrorMessage = null;
-            return true;
+            if (BindConverter.TryConvertTo(value, CultureInfo.CurrentCulture, out result!))
+            {
+                validationErrorMessage = null;
+                return true;
+            }
         }
+        catch (InvalidOperationException)
+        {
+            result = default!;
+            validationErrorMessage =
+                $"The {DisplayName ?? Label} field uses '{typeof(TValue).Name}', which cannot be selected from a string option value. " +
+                "Bind to a scalar key type (for example Guid or string), add a TypeConverter, or use FsAutocomplete for object selection.";
+            return false;
+        }
+
         validationErrorMessage = $"The {DisplayName ?? Label} field contains an invalid selection.";
         return false;
     }

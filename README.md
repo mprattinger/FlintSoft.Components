@@ -94,6 +94,8 @@ Override dark-theme tokens in `[data-fs-theme="dark"]` when customizing that the
 Use `IReadOnlyList<FsOption<TValue>>` for radio options. Numeric types are `short`,
 `int`, `long`, `float`, `double`, `decimal`, and their nullable equivalents.
 Date and time bind to `DateOnly?`, `TimeOnly?` and `DateTime?` for combined values. Checkbox values are `bool`.
+`FsSelect<TValue>` binds types that can be converted from an option's string value (for example string, numeric, enum, Guid and nullable variants).
+For complex objects, bind a scalar key and resolve the object in your model/service, add a `TypeConverter`, or use `FsAutocomplete<TItem>` for direct object selection.
 Text inputs support text, password, email, tel, url and search.
 
 All inputs support `Label`, `HelpText`, `Id`, `Disabled`, `ReadOnly`, `Prefix`,
