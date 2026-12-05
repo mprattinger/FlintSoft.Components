@@ -56,7 +56,7 @@
             {
                 @foreach (var item in Items)
                 {
-                    <tr role="row" @key="@(RowKey?.Invoke(item))">
+                    <tr role="row" @key="@(RowKey?.Invoke(item))" class="@(IsRowSelectionActive ? "fs-table-selectable-row" : null)" @onclick="() => HandleRowClickAsync(item)">
                         @foreach (var column in Columns)
                         {
                             <td role="cell" class="@column.Class">
@@ -79,6 +79,7 @@
     private bool ShowCaptionRow => HasCaption || Actions is not null;
     private string AccessibleLabel => HasCaption ? Caption! : "Data table";
     private string ActionsLabel => HasCaption ? $"{Caption} actions" : "Table actions";
+    private bool IsRowSelectionActive => EnableRowSelection && OnRowSelected.HasDelegate;
 
     [Parameter, EditorRequired] public IReadOnlyList<TItem> Items { get; set; } = [];
     [Parameter, EditorRequired] public IReadOnlyList<FsColumn<TItem>> Columns { get; set; } = [];
@@ -88,4 +89,9 @@
     [Parameter] public RenderFragment? EmptyContent { get; set; }
     [Parameter] public RenderFragment? LoadingContent { get; set; }
     [Parameter] public Func<TItem, object>? RowKey { get; set; }
+    [Parameter] public bool EnableRowSelection { get; set; }
+    [Parameter] public EventCallback<TItem> OnRowSelected { get; set; }
+
+    private Task HandleRowClickAsync(TItem item) =>
+        IsRowSelectionActive ? OnRowSelected.InvokeAsync(item) : Task.CompletedTask;
 }

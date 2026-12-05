@@ -273,6 +273,39 @@ public sealed class ComponentTests : BunitContext
     }
 
     [Fact]
+    public void TableRowClickSelectionIsOptIn()
+    {
+        string? selected = null;
+        var columns = new FsColumn<string>[] { new("Name", value => builder => builder.AddContent(0, value)) };
+        var table = Render<FsTable<string>>(p => p
+            .Add(c => c.Items, ["Alex"])
+            .Add(c => c.Columns, columns)
+            .Add(c => c.OnRowSelected, value => selected = value));
+
+        table.Find("tbody tr").Click();
+
+        Assert.Null(selected);
+        Assert.Empty(table.FindAll(".fs-table-selectable-row"));
+    }
+
+    [Fact]
+    public void TableRowClickInvokesSelectionWhenEnabled()
+    {
+        string? selected = null;
+        var columns = new FsColumn<string>[] { new("Name", value => builder => builder.AddContent(0, value)) };
+        var table = Render<FsTable<string>>(p => p
+            .Add(c => c.Items, ["Alex"])
+            .Add(c => c.Columns, columns)
+            .Add(c => c.EnableRowSelection, true)
+            .Add(c => c.OnRowSelected, value => selected = value));
+
+        table.Find("tbody tr").Click();
+
+        Assert.Equal("Alex", selected);
+        Assert.Contains("fs-table-selectable-row", table.Find("tbody tr").ClassList);
+    }
+
+    [Fact]
     public void TableSupportsDuplicateItemsAndHeaderTemplates()
     {
         var columns = new FsColumn<string>[]

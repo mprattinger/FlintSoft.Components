@@ -617,7 +617,9 @@ In Interactive Server, invoke the service from the circuit's renderer context
 `IReadOnlyList<FsColumn<TItem>> Columns`. Each column has a header, a
 `RenderFragment<TItem>` cell template, an optional CSS class and an optional
 `RenderFragment HeaderTemplate`.
-Put buttons or other components in cell templates for row actions.
+Set `EnableRowSelection="true"` and handle `OnRowSelected` to react when a
+user clicks a row. Row selection is disabled by default so cell action buttons
+and links keep their own click behavior.
 
 ```razor
 <FsTable TItem="Person" Items="people" Columns="columns" Caption="Team"
@@ -641,7 +643,7 @@ a stacked card with column labels, all values and row actions visible without
 horizontal scrolling. `Header` supplies the mobile label even when using a
 `HeaderTemplate`. The same table markup and accessible column headers are retained;
 desktop keeps the normal table layout. Cell templates should allow their content
-to wrap instead of imposing fixed widths. Sorting, filtering, paging, selection, virtualization and
+to wrap instead of imposing fixed widths. Sorting, filtering, paging, multi-selection, virtualization and
 server-side data management are intentionally not included.
 
 ## Release checks
