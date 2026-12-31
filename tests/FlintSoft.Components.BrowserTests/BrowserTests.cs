@@ -710,10 +710,10 @@ public sealed class BrowserTests(BrowserFixture fixture) : IClassFixture<Browser
             """);
         Assert.InRange(Math.Abs(wide[0] - wide[1] - wide[2] - 16), 0, 1);
 
-        await fields.Nth(1).EvaluateAsync("element => element.hidden = true");
+        await fields.Nth(1).EvaluateAsync("element => element.style.display = 'none'");
         var singleWidth = await fields.Nth(0).EvaluateAsync<float>("element => element.getBoundingClientRect().width");
         Assert.InRange(Math.Abs(singleWidth - wide[0]), 0, 1);
-        await fields.Nth(1).EvaluateAsync("element => element.hidden = false");
+        await fields.Nth(1).EvaluateAsync("element => element.style.display = ''");
 
         await page.SetViewportSizeAsync(320, 900);
         var narrow = await row.EvaluateAsync<float[]>("""
