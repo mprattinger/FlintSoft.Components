@@ -1,9 +1,9 @@
 <FsModal @ref="_modal" Title="@(_editingId is null ? "Create a project" : "Edit project")">
     <p class="demo-muted">This wrapper accepts existing data and returns the edited result when saved.</p>
-    <div class="demo-stack">
+    <FsFormRow>
         <FsText Label="Project name" @bind-Value="_name" />
         <FsTextArea Label="Summary" @bind-Value="_summary" />
-    </div>
+    </FsFormRow>
     <div class="demo-actions demo-spaced">
         <FsButton OnClick="SaveAsync">Save</FsButton>
         <FsButton Appearance="FsAppearance.Secondary" OnClick="CancelAsync">Cancel</FsButton>

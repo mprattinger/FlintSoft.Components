@@ -146,7 +146,7 @@
 .fs-input-row { display: flex; gap: .5rem; align-items: stretch; }
 .fs-input-control { position: relative; min-width: 0; flex: 1; }
 .fs-input-control > .fs-input {
-    display: block; width: 100%; min-height: 3.3rem; padding: 1.4rem .4rem .45rem;
+    display: block; width: 100%; max-width: 100%; min-height: 3.3rem; padding: 1.4rem .4rem .45rem;
     border: 0; border-bottom: 2px solid var(--fs-color-border); border-radius: .3rem .3rem 0 0;
     background: transparent; color: var(--fs-color-text); font: inherit;
     transition: border-color .15s, background .15s;

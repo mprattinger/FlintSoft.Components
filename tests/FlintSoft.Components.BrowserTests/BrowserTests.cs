@@ -684,6 +684,53 @@ public sealed class BrowserTests(BrowserFixture fixture) : IClassFixture<Browser
     }
 
     [Fact]
+    public async Task FormRowFieldsFillAndWrapWithoutOverflowingModal()
+    {
+        var context = await fixture.Browser.NewContextAsync(new()
+        {
+            ViewportSize = new() { Width = 1280, Height = 900 }
+        });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync(fixture.ServerUrl + "/modals");
+        await Expect(page.Locator("[data-interactive=true]")).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "New project", Exact = true }).ClickAsync();
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await Expect(dialog).ToBeVisibleAsync();
+        var row = dialog.Locator(".fs-form-row");
+        var fields = row.Locator(":scope > .fs-field");
+        await Expect(fields).ToHaveCountAsync(2);
+
+        var wide = await row.EvaluateAsync<float[]>("""
+            element => {
+                const fields = [...element.children];
+                return [element.getBoundingClientRect().width,
+                    fields[0].getBoundingClientRect().width,
+                    fields[1].getBoundingClientRect().width];
+            }
+            """);
+        Assert.InRange(Math.Abs(wide[0] - wide[1] - wide[2] - 16), 0, 1);
+
+        await fields.Nth(1).EvaluateAsync("element => element.style.display = 'none'");
+        var singleWidth = await fields.Nth(0).EvaluateAsync<float>("element => element.getBoundingClientRect().width");
+        Assert.InRange(Math.Abs(singleWidth - wide[0]), 0, 1);
+        await fields.Nth(1).EvaluateAsync("element => element.style.display = ''");
+
+        await page.SetViewportSizeAsync(320, 900);
+        var narrow = await row.EvaluateAsync<float[]>("""
+            element => {
+                const fields = [...element.children].map(child => child.getBoundingClientRect());
+                return [fields[0].width, fields[0].top, fields[1].width, fields[1].top];
+            }
+            """);
+        Assert.True(narrow[3] > narrow[1]);
+        Assert.InRange(Math.Abs(narrow[0] - narrow[2]), 0, 1);
+        var input = fields.First.Locator(".fs-input");
+        await input.EvaluateAsync("element => element.style.width = '24rem'");
+        Assert.False(await dialog.Locator(".fs-modal-content").EvaluateAsync<bool>("element => element.scrollWidth > element.clientWidth"));
+        await context.CloseAsync();
+    }
+
+    [Fact]
     public async Task ServerFormsModalFocusAndToastsWork()
     {
         var context = await fixture.Browser.NewContextAsync();

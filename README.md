@@ -648,6 +648,11 @@ desktop keeps the normal table layout. Cell templates should allow their content
 to wrap instead of imposing fixed widths. Sorting, filtering, paging, multi-selection, virtualization and
 server-side data management are intentionally not included.
 
+## Release notes
+
+Fields without an explicit width inside `FsFormRow` now grow to fill the available
+row and wrap on narrow screens. This can make existing form fields wider.
+
 ## Release checks
 
 Install the browser once after building the browser-test project:
