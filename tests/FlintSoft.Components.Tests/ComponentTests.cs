@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Bunit;
+using FlintSoft.Components.Modals;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
@@ -393,6 +394,64 @@ public sealed class ComponentTests : BunitContext
             () => modal.InvokeAsync(() => modal.Instance.OpenAndWaitForCloseAsync()));
         await modal.InvokeAsync(() => modal.Instance.CloseAsync());
         await pending;
+    }
+
+    [Fact]
+    public async Task YesNoModalUpdatesTitleBeforeOpening()
+    {
+        Services.AddFlintSoftComponents();
+        var module = JSInterop.SetupModule("./_content/FlintSoft.Components/flintsoft.js");
+        module.SetupVoid("captureModalFocus", _ => true).SetVoidResult();
+        module.SetupVoid("openModal", _ => true).SetVoidResult();
+        module.SetupVoid("closeModal", _ => true).SetVoidResult();
+
+        var modal = Render<FsYesNoModal>();
+        var firstOpen = modal.InvokeAsync(() => modal.Instance.Open("First title", "First text"));
+        modal.WaitForAssertion(() => Assert.Equal("First title", modal.Find("h2").TextContent));
+        modal.FindAll("button").Single(button => button.TextContent.Trim() == "No").Click();
+        Assert.False(await firstOpen);
+
+        var secondOpen = modal.InvokeAsync(() => modal.Instance.Open("Second title", "Second text"));
+        modal.WaitForAssertion(() => Assert.Equal("Second title", modal.Find("h2").TextContent));
+        modal.FindAll("button").Single(button => button.TextContent.Trim() == "Yes").Click();
+        Assert.True(await secondOpen);
+    }
+
+    [Fact]
+    public async Task YesNoModalUsesParameterTextByDefaultAndPerCallOverrides()
+    {
+        Services.AddFlintSoftComponents();
+        var module = JSInterop.SetupModule("./_content/FlintSoft.Components/flintsoft.js");
+        module.SetupVoid("captureModalFocus", _ => true).SetVoidResult();
+        module.SetupVoid("openModal", _ => true).SetVoidResult();
+        module.SetupVoid("closeModal", _ => true).SetVoidResult();
+
+        RenderFragment proceedText = builder => builder.AddContent(0, "Proceed");
+        RenderFragment cancelText = builder => builder.AddContent(0, "Cancel");
+        RenderFragment yesOverride = builder => builder.AddContent(0, "Absolutely");
+        RenderFragment noOverride = builder => builder.AddContent(0, "Never");
+
+        var modal = Render<FsYesNoModal>(p => p
+            .Add(c => c.YesText, proceedText)
+            .Add(c => c.NoText, cancelText));
+
+        var openWithParameters = modal.InvokeAsync(() => modal.Instance.Open("Question", "Default text"));
+        modal.WaitForAssertion(() => Assert.Contains("Proceed", modal.Markup));
+        modal.WaitForAssertion(() => Assert.Contains("Cancel", modal.Markup));
+        modal.FindAll("button").Single(button => button.TextContent.Trim() == "Cancel").Click();
+        Assert.False(await openWithParameters);
+
+        var openWithOverrides = modal.InvokeAsync(() => modal.Instance.Open("Question", "Override text", yesOverride, noOverride));
+        modal.WaitForAssertion(() => Assert.Contains("Absolutely", modal.Markup));
+        modal.WaitForAssertion(() => Assert.Contains("Never", modal.Markup));
+        modal.FindAll("button").Single(button => button.TextContent.Trim() == "Absolutely").Click();
+        Assert.True(await openWithOverrides);
+
+        var openAgainWithParameters = modal.InvokeAsync(() => modal.Instance.Open("Question", "Parameter text again"));
+        modal.WaitForAssertion(() => Assert.Contains("Proceed", modal.Markup));
+        modal.WaitForAssertion(() => Assert.Contains("Cancel", modal.Markup));
+        modal.FindAll("button").Single(button => button.TextContent.Trim() == "Proceed").Click();
+        Assert.True(await openAgainWithParameters);
     }
 
     [Fact]
