@@ -2,8 +2,8 @@
 <FsModal @ref="modal" Title="@title">
     <div>@text</div>
     <FsButtonRow>
-        <FsButton Color="Color.Secondary" OnClick="() => modal.CloseAsync(FsCloseReason.CloseButton)">@NoText</FsButton>
-        <FsButton Color="Color.Primary" OnClick="() => modal.CloseAsync(FsCloseReason.Programmatic)">@YesText</FsButton>
+        <FsButton Color="Color.Secondary" OnClick="() => modal.CloseAsync(FsCloseReason.CloseButton)">@noTextToRender</FsButton>
+        <FsButton Color="Color.Primary" OnClick="() => modal.CloseAsync(FsCloseReason.Programmatic)">@yesTextToRender</FsButton>
     </FsButtonRow>
 </FsModal>
 
@@ -11,6 +11,8 @@
     FsModal modal = default!;
     string title = "";
     string text = "";
+    RenderFragment yesTextToRender = builder => builder.AddContent(0, "Yes");
+    RenderFragment noTextToRender = builder => builder.AddContent(0, "No");
 
     [Parameter]
     public RenderFragment YesText { get; set; } = builder => builder.AddContent(0, "Yes");
@@ -22,8 +24,9 @@
     {
         this.title = title;
         this.text = text;
-        YesText = yesText ?? (builder => builder.AddContent(0, "Yes"));
-        NoText = noText ?? (builder => builder.AddContent(0, "No"));
+        yesTextToRender = yesText ?? YesText;
+        noTextToRender = noText ?? NoText;
+        await InvokeAsync(StateHasChanged);
 
         var result = await modal.OpenAndWaitForCloseAsync();
         
