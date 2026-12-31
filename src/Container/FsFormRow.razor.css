@@ -1,4 +1,9 @@
 ﻿.fs-form-row {
     display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
+}
+
+.fs-form-row ::deep > .fs-field {
+    flex: 1 1 12rem;
 }
